@@ -1,0 +1,7 @@
+[[workload]]
+name = "main"
+run = [ "python3", "-m", "py_compile", "app.py" ]
+
+[proof]
+runs = 7
+min_gain = "3%"
