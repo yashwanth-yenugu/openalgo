@@ -460,6 +460,10 @@ def brokerage_for(trade_value: Decimal, flat: Decimal, percent: Decimal) -> Deci
     return ZERO
 
 
+_compute_charges_cache: dict[tuple[str | None, str, str, Decimal, Decimal, Decimal], Charges] = {}
+_COMPUTE_CHARGES_CACHE_MAX = 4096
+
+
 def compute_charges(
     segment_key: str | None,
     exchange: str,
@@ -484,20 +488,34 @@ def compute_charges(
         stamp duty to the nearest rupee, the other lines to the paisa. GST is
         worked out on the rounded brokerage, exchange and SEBI figures, so the
         GST line is always 18 percent of the lines printed above it.
+
+    Results are cached: the same segment, exchange, action, trade value, flat
+    and percent always produce the same charges, and a trading screen reprices
+    the same symbols and rates over and over, so the rounding work happens once
+    per distinct trade instead of once per fill.
     """
+    key = (segment_key, exchange, action, trade_value, flat, percent)
+    cached = _compute_charges_cache.get(key)
+    if cached is not None:
+        return cached
+
     segment = SEGMENTS_BY_KEY.get(segment_key or "")
     if segment is None or trade_value <= 0:
-        return NO_CHARGES
-
-    is_buy = (action or "").upper() == "BUY"
-    brokerage = paisa(brokerage_for(trade_value, flat, percent))
-    return _contract_note(
-        segment,
-        exchange,
-        buy_value=trade_value if is_buy else ZERO,
-        sell_value=ZERO if is_buy else trade_value,
-        brokerage=brokerage,
-    )
+        result = NO_CHARGES
+    else:
+        is_buy = (action or "").upper() == "BUY"
+        brokerage = paisa(brokerage_for(trade_value, flat, percent))
+        result = _contract_note(
+            segment,
+            exchange,
+            buy_value=trade_value if is_buy else ZERO,
+            sell_value=ZERO if is_buy else trade_value,
+            brokerage=brokerage,
+        )
+    if len(_compute_charges_cache) >= _COMPUTE_CHARGES_CACHE_MAX:
+        _compute_charges_cache.clear()
+    _compute_charges_cache[key] = result
+    return result
 
 
 def _contract_note(
