@@ -6,7 +6,331 @@ Each release adds a stanza here summarising what changed and who contributed.
 The full notes for a release, with commit SHAs and the reasoning behind each
 fix, live in [docs/releases](releases/).
 
-## [2.0.4.3] - not yet released
+## [Unreleased]
+
+### v3 Look Release
+
+189 commits since 2.0.4.3, excluding automated frontend build commits. A new
+look for every screen, and new wording on the home, download, sign-in and FAQ
+pages. There is no migration to run, and no Python or npm dependency is added.
+The app now ships its own typefaces, Mona Sans and Geist Mono (SIL Open Font
+License, about 380 KB), served by your install. Skin only, apart from each new
+page now opening at its top: no route, socket event or server behaviour
+changed. The toasts keep their words, though a few on a strategy's page and in
+the Strategy Builder now take a colon or a full stop where they had a dash.
+The theme store gains the navigation style and the rail fold, and Profile
+confirms a navigation choice with a toast, as it does an accent.
+
+### Highlights
+
+- **One frame for the signed-in pages.** A side rail lists the pages in
+  groups (Home, Books, Terminals, Tools, Automate, Data and System); it folds
+  to icons and stays as you left it. Prefer the menu across the top? Choose
+  **Top bar** under Profile, Theme, Navigation. A thin status strip under the
+  page shows the broker, the signed-in sessions and, except on the
+  full-screen Agent and Historify chart pages, the version. On a phone the
+  bottom bar holds Dashboard, Orderbook, Positions, Trading and Menu. The
+  /trading terminal, the Flow editor's canvas, the Historify page and the
+  Playground keep full-screen layouts of their own.
+- **Three looks:** Live light, Live dark, and Analyzer, a petrol blueprint
+  with a cyan accent, dashed hairlines, a dotted chart grid and the draft
+  tape, a hatched accent strip along the top edge of every page, so a
+  sandbox screen never passes for a live one.
+- **Accents:** Magenta (the default), Violet or Ink, on Profile, Theme.
+- **Colour means one thing.** Buy is blue and sell is orange everywhere;
+  green and red mean profit and loss only. Exchange and product tags are
+  neutral, and Flow nodes carry no category colour.
+- **Type:** Mona Sans for words, Geist Mono for figures, symbols and IDs.
+- **A value the server did not send reads `--`.**
+- **Destructive actions** on a page (Stop, Delete, Cancel all, Close all and
+  the like) use the outline style; the solid button appears only in the
+  dialog that confirms them.
+- **Words follow the market.** On a crypto broker the order ticket names the
+  coin a fractional lot counts in, and the OI Profile's open interest axes
+  read in lakh and crore (L, Cr) on Indian exchanges.
+- **Every page is restyled**, the /trading terminal with its panels and
+  dialogs included, and so are the toasts. The sign-in and setup pages keep
+  their welcome and form side by side, and Select Broker keeps its broker
+  cards in a centred column. The home, download, sign-in and FAQ
+  pages also get new wording: the home page keeps its centred sections, one
+  after another, with its integrations grouped as on openalgo.in, the download
+  page keeps its cards, one after another, and lists every way to use
+  OpenAlgo, the sign-in page calls OpenAlgo a complete trading ecosystem, and
+  the FAQ calls it a self-hosted
+  trading ecosystem, lists every broker plugin, crypto exchanges included,
+  says how to use it with AI agents (the Agent, the MCP server and the REST
+  API), and answers licensing in one question that links to
+  openalgo.in/licensing.
+- **/trading on a phone and a tablet.** Below 768 px the terminal has a tab
+  bar for Chart, Watchlist, Orders, Positions and More, and the order ticket
+  opens as a bottom sheet with 44 px rows. From 768 to 1279 px a side panel
+  opens as a drawer over the chart, so the chart keeps its width. From
+  1280 px the layout is unchanged.
+
+### What changes for traders
+
+- **Your saved accent is mapped** to the three on offer: violet stays Violet,
+  the greys become Ink, and any other becomes Magenta.
+- **On a phone**, Tradebook moves from the bottom bar into Menu to make room
+  for Trading, and the Live/Analyze switch and the theme toggle move to the
+  top of Menu.
+- **Buttons** are a step smaller on desktop (32 px by default, from 36 px),
+  while controls on a phone are 44 px touch targets.
+- **A new page opens at its top.** Following a link from far down one page,
+  from the home page to the FAQ for instance, used to open the next page part
+  way down. Back and forward still return you to where you were.
+- **One footer before the app opens.** Sign-in, download, set-up, reset
+  password, the broker pages (Select Broker, Broker Configuration, the
+  two-factor and Samco pages), the device approval page and the error pages
+  now end with the footer the home page and the FAQ end with, version
+  included. Signed-in pages keep the status strip in its place.
+- **The download page offers the latest apps**: OpenAlgo Desktop 1.0.13, now
+  with an installer for Windows 11 on ARM, FastScalper 0.1.1, with separate
+  Apple Silicon and Intel builds and ARM Linux packages, and the Chrome Plugin
+  2.0.1, with options orders, live prices and a toolbar panel. It offered
+  1.0.5, 0.1.0 and 1.0. The Excel Add-in stays at 1.0.7, its latest.
+- **The download page has the header** the home page and the FAQ open with:
+  their links, Download and the theme button, and the menu on a phone. It had
+  no header, so the only way back was the browser.
+- **Broker Configuration asks for each part of a joined key in its own box.**
+  5paisa, Dhan, Flattrade, Shoonya, TradeSmart and Zebu read one key made of
+  two or three values joined by `:::`, which the page asked you to type that
+  way. It now has a box for each value (for 5paisa: User Key, User ID and
+  Client Code) and joins them for you. A new key is saved only with every
+  box filled; leave them all blank to keep the saved one. Shoonya, TradeSmart
+  and Zebu keys are now checked on save as the other three were. Keys in
+  `.env` keep the joined form.
+- **Broker Configuration links to each broker's setup page** on
+  docs.openalgo.in, which shows where the broker lists each key. CoinDCX
+  and Delta Exchange have no page there yet, so they show no link.
+
+### Fixes
+
+- **Select Broker after your OpenAlgo sign-in ends** takes you to sign in.
+  It showed "Cannot read properties of null (reading 'data')" instead: the
+  page did not ask for a JSON answer, so the server sent it the login page,
+  which it could not read. Broker Configuration reads its answers the same
+  way and is fixed with it. An answer the broker pages cannot read now says
+  so and asks you to reload, rather than failing with a script error.
+
+### Still not done
+
+These wait for after this release.
+
+- On a phone, /trading shows no symbol with its last price and change in its
+  first band, and no trade bar with bid and ask: each needs a new data path
+  to the page.
+- The /trading toolbar's layout and link buttons keep the app's own icons
+  rather than the chart engine's glyphs.
+- **Jump to**, a field in the top bar that opens a list of pages. It is new
+  navigation, so it waits to be approved as a feature.
+- A connection entry in the status strip: nothing in the app keeps the live
+  feed's state where the strip can read it.
+- One stroke weight for every icon.
+- On a crypto broker the /trading toolbar's quantity box counts lots and says
+  Lots, as it did before: naming the coin or contracts there means changing
+  how the order is sized. The order ticket already names the coin.
+- On a crypto broker the /trading toolbar row is about 75 px wider than for
+  an Indian symbol, so at 1366 px its last buttons sit under the row's fade
+  and scroll into view. Dashboard and the account controls stay in view.
+
+### Dependencies
+
+- No Python or npm dependency changed. Mona Sans and Geist Mono are bundled
+  with the frontend, each under the SIL Open Font License 1.1 with its
+  licence file beside it.
+
+### Contributors
+
+- **@marketcalls**: the v3 look.
+
+## [2.0.4.3] - 2026-12-18
+
+### Agent Engines, Charts and Bots Release
+
+69 commits since 2.0.4.2, excluding automated frontend build commits and
+including this release. Full notes:
+[version-2.0.4.3-released.md](releases/version-2.0.4.3-released.md).
+Run `cd upgrade && uv run migrate_all.py`: it runs four new migrations, for
+skills per bot, the built-in bot's settings, bot commands and the OpenAlgo
+updates alert group. One frontend package is added; no Python dependency
+changed. Skills now start off for every bot, and Docker installs gain a
+volume for the engines (Action needed below).
+
+### Highlights
+
+- Two more engines: OpenCode (1.x and 2.x, on your own OpenCode sign-ins and
+  any plan, with keys in OpenAlgo's vault and a model list that refreshes
+  itself) and Google Antigravity, beside Claude Code and Codex (#2794,
+  #2800, #2803, #2811, #2812, #2815, #2819, #2822, #2823).
+- One model menu asks the AI, the model and Thinking, over every connected
+  AI's models (#2814).
+- Figures a tool read show as the chart their shape calls for, drawn from
+  the stored result, with a Table side (#2786).
+- A connector's own view in the chat (MCP Apps), shown once per drawing, and
+  connector calls up to 200,000 characters (#2816, #2835).
+- Connectors built on the MCP Python SDK sign in, and a failed sign-in names
+  the step that failed (#2834).
+- Send messages while the bot works, on every model: steer, queue, stop and
+  send (#2759).
+- Bots run commands, off until you turn them on, in a sandbox OpenAlgo checks
+  (#2760, #2820).
+- Skills, automations, alerts and chat links switch on and off per bot, and
+  skills start off (#2756). A backtesting skill: describe a strategy and the
+  agent writes, backtests and explains it on your data (#2755).
+- The built-in bot is a bot like any other, and wears the green hexagon
+  (#2757).
+- See what the bot is doing: a live line, tool calls hidden by default, and
+  the time on every chat (#2779). A context ring, Start fresh and dictation
+  in the composer (#2783). Search, Inbox, Automations and New chat as one row
+  of icons (#2795).
+- Move your agent: export and import everything (#2758).
+- A newer OpenAlgo release shows in the dashboard header and on the chat
+  apps, with the update steps for this install (#2778).
+- Claude Code, Codex, Grok Build, Antigravity and OpenCode in the Docker
+  install (#2787, #2799, #2817).
+- A chat deleted mid-answer stays deleted (#2821).
+- Cleanup fixes: IST timings, currency expiry, Inbox resume and Run now
+  (#2792); the Telegram bot comes back after a restart even when Telegram
+  was unreachable at boot (#2789); when WhatsApp logs OpenAlgo out, you are
+  told once in the Inbox and on your other alert channels (#2781).
+- CoinDCX joins as a crypto broker: spot and USDT perpetual futures orders,
+  quotes, depth, history and streaming, option market data, and funds in
+  rupees (#2843).
+- Nubra fixes: the master contract, history, quotes, margin in rupees, and
+  NIFTY and SENSEX streaming again (#2798, #2810).
+- RMoney signs in with one click from your saved keys, with steadier
+  streaming, longer history, margin and live order updates (#2849).
+- Charts drawn exactly as OpenUI draws them, in lakh, crore and IST, and
+  company figures from the web charted again with their source
+  (#2825, #2826, #2827, #2828).
+- Agent fixes: account cards show an order made a moment ago (#2845), an
+  approval card reaches Telegram and WhatsApp only once it is kept (#2846),
+  Stop on the Telegram page silences the agent at once (#2848), and an
+  engine key you save or remove is never undone by a read in flight
+  (#2844).
+- The Straddle PnL Simulator shows its chart again (#2852).
+
+### Action needed
+
+- **Skills:** every skill now starts off, for every bot. An install that was
+  in use gets one Inbox item offering to turn on OpenScript and Flow for a
+  bot. Until you turn a skill on, no bot uses it.
+- **Docker:** `docker-compose.yaml` and the docker-run scripts add the
+  `openalgo_home` volume for `/home/appuser`, where the engines you install
+  in the container and their sign-ins live, so an image update keeps them.
+  Pull the new compose file before `docker compose up`.
+- **Update check:** OpenAlgo now asks GitHub for its latest release at start
+  and every 12 hours. The request sends nothing about your install, and
+  OpenAlgo never downloads or installs anything. To turn it off, set
+  `OPENALGO_UPDATE_CHECK = 'False'` in `.env`.
+- **CoinDCX:** to log in to CoinDCX on an existing install, add `coindcx` to
+  `VALID_BROKERS` in `.env`. An install that leaves the list as it is works
+  as before.
+- **RMoney:** the login now uses your Interactive API secret, which RMoney
+  did not need before. Save it as the Interactive Secret Key on the broker
+  page, or set `BROKER_API_SECRET` in `.env`, before you log in. The
+  redirect URL is no longer used.
+
+### Brokers
+
+- **CoinDCX (new)**: crypto spot and USDT perpetual futures on the CRYPTO
+  exchange, logged in with an API key and secret. Market, limit and stop
+  orders, quotes, depth, history and streaming; perpetuals are named
+  `{base}USDFUT`, and options use the Indian option format, so the option
+  chain and Greeks tools work. Funds show in rupees, with USDT at the live
+  rate. Option orders are refused, as CoinDCX has no API for them (#2843).
+- **Nubra**: a failed master contract refresh keeps the previous symbols; history
+  leaves out pre-open and closing-session candles and carries open interest;
+  quotes fill a missing previous close; indices stream under Nubra's short
+  names, so NIFTY and SENSEX stream again; margin is returned in rupees, not
+  paise; the websocket no longer leaks subscriptions or stops for good after
+  50 drops; and the session token stays out of the logs (#2798, #2810).
+- **RMoney**: logs in with the saved Interactive key and secret in place of
+  the XTS redirect, at RMoney's hosts without the old `:4000` and `:3000`
+  ports. The REST calls and the live feed share one market-data session, so
+  they no longer log each other out with "Invalid Token". History fetches a
+  long range in one request and keeps after-close bars in the session's last
+  bar; the master contract drops calendar-spread rows that duplicated
+  futures; margin calls are spaced and retried once on HTTP 429; and order
+  updates now stream from RMoney's Interactive socket (#2849).
+- **Flattrade**: an order book is treated as empty only when the broker says
+  exactly that, so a real failure is no longer logged out of sight on the
+  order-book poll (#2250).
+- **Zerodha**: currency ticks on the live feed show the right price. Every
+  price was divided by 100, so a USDINR tick at 83.2575 showed as 8325750;
+  prices are now scaled by the contract's segment as Kite sends them (CDS,
+  BCD and NCO), and NSE, NFO, BSE, BFO, MCX and index ticks are unchanged
+  (#2829).
+
+### Security
+
+- Bot commands are off for every bot until you turn them on, and each one
+  asks first unless you allow it. A command that names one of OpenAlgo's
+  secrets is refused (#2760, #2820).
+- Codex runs commands in its sandbox, and OpenAlgo checks that the sandbox
+  holds before the first command turn (#2820).
+- A chat deleted mid-answer keeps its answer out of every chat, and a deleted
+  chat's id is never given to a new one (#2821).
+- A connector view runs in a sandboxed frame with no origin of its own and
+  reaches only its own connector (#2816).
+- MCP sign-in failures log the step, the HTTP status and the OAuth error
+  code, never a token, secret or code (#2834).
+
+### Development
+
+- CI: every test file runs in a job or is listed as not run (#2796); the
+  gthread platform jobs run in four parts balanced by measured time (#2836);
+  the image check installs the pinned OpenCode 1.19.0 from npm (#2838); the
+  Nubra and market timing test files run (#2801, #2813, #2824).
+- Test fixes: hermetic agent tests and order and timing flakes (#2791,
+  #2818); Flattrade order tests never reach the network (#2790); engine turn
+  and discovery timing (#2831, #2832); Telegram's flood wait bounds (#2830,
+  #2837).
+- Production-grade rules and a self-review skill for agent-written code
+  (#2793).
+- Login evals: 42 cases over every way into an account (password, second
+  factor, sessions, API keys, broker and device sign-in) and 4 on what a
+  sign-in costs (#2720); its XTS post-back cases run on CompositEdge since
+  RMoney's key login (#2853).
+- Agent, security and cache evals: containment, reliability, behaviour,
+  messaging and agent performance (#2715); secrets, injection, SSRF,
+  redirects, identity and hygiene (#2717); cache correctness, freshness,
+  inventory and performance (#2721). Each known failure names an open bug,
+  and one that starts passing fails the run until it leaves the list.
+- The Grok Bot setup skill gains notes on Historify, analytics recipes and
+  SDK operations (#2241), and its daily login, weekly upgrade and box setup
+  match practice (#2254).
+- CI runs the CoinDCX plugin tests (#2847).
+- Claude Code setup: a shorter `CLAUDE.md` that keeps only what the code
+  cannot show, deny rules for what cannot be undone, `scripts/check.sh` run
+  by a Stop hook, `REVIEW.md`, `CODEOWNERS`, and a page on how OpenAlgo is
+  built with Claude Code (#2856).
+- The views evals: 48 scripted cases, the web sources group among them
+  (#2826, #2828).
+
+### Dependencies
+
+- No Python dependency changed; the SDK pin stays at 2.4.1. Frontend:
+  `@openuidev/dashboard-library` 1.1.1 is added for the data cards.
+- The Dockerfile is unchanged. `docker-compose.yaml`, `docker-build.sh`,
+  `install/docker-run.sh` and `install/docker-run.bat` add the
+  `openalgo_home` volume, and `install/install.sh` offers bubblewrap, which
+  boxes a bot's commands away from OpenAlgo's folder, `.env` and database
+  (#2760, #2787, #2799, #2817).
+
+### Contributors
+
+- **@marketcalls**: the OpenCode and Antigravity engines, the model menu,
+  charts and data cards, web figures and sources, connector views and MCP
+  sign-in, messages while the bot works, bot commands and the Codex
+  sandbox, skills per bot and the backtesting skill, the built-in bot,
+  export and import, the composer and live status, the update check,
+  engines in Docker, CI and the release.
+- **@Kalaiviswa**: the CoinDCX broker (#2843), the RMoney login, feed,
+  history, margin and order updates (#2849), and the Nubra master contract,
+  history, quotes, websocket and margin fixes (#2798, #2810).
+- **@Abhinav25625**: Zerodha currency prices on the live feed (#2829).
 
 ### Agent: a connector's own view in the chat (MCP Apps)
 
@@ -594,8 +918,6 @@ fix, live in [docs/releases](releases/).
   no stored data changes. A command that names one of OpenAlgo's secrets, which ran
   before, is now refused.
 
-## [Unreleased]
-
 ### Telegram: the bot comes back after a restart even when Telegram is unreachable at boot
 
 A bot you left running was already started again at boot, when Telegram
@@ -1072,6 +1394,121 @@ left it stopped until you pressed Start Bot.
   reply there answers it. An Approve or Deny pressed there gets
   one line saying the app is off for that bot and the request waits in
   OpenAlgo, with a link to it.
+
+### Agent: connectors built on the MCP Python SDK sign in
+
+- **Drishti and other SDK servers sign in.** OpenAlgo registers to send its
+  client secret in the form wherever the server offers that, and always puts
+  its client id in the form, Basic included, as OAuth allows.
+- **A failed sign-in names the step**: finding the sign-in details,
+  registering, coming back from the service, the token exchange, checking the
+  token or saving it, with the HTTP status and the OAuth error code, on the
+  page and in the log. Tokens, secrets and codes are never logged.
+- **Upgrade from 2.0.4.2.** Connectors already signed in keep their client
+  and stay signed in. No migration (#2834).
+
+### Agent: OpenCode keys, a model list that refreshes itself, typed models
+
+- A key saved in OpenAlgo's vault on the OpenCode card, the model list read
+  again every 3 hours, models typed by hand, and the macOS signature check on
+  OpenAlgo's own copy of OpenCode (#2822).
+
+### Agent: a connector's drawing in steps shows once
+
+- A connector that draws in steps (Excalidraw carrying on from a checkpoint)
+  shows one card, the final drawing, with the earlier steps on its "Used"
+  line. While it draws, the chat shows "Drawing in Excalidraw, step 2".
+- One connector call may send up to 200,000 characters (was 4,000), and a
+  call past that is told its size and the limit.
+- Prose that resumes after a tool call starts a new paragraph.
+- **Upgrade from 2.0.4.2.** Saved chats that showed two or three cards for
+  one drawing show one. No migration (#2835).
+
+### Agent: a chat deleted mid-answer stays deleted
+
+- A chat deleted while the bot was still answering keeps that answer out of
+  every chat, and a new chat never reuses its id.
+- **Upgrade from 2.0.4.2.** One table, `ag_conversation_id_floor`, is added
+  at start and by `upgrade/migrate_agent.py`. No existing row changes (#2821).
+
+### Agent: OpenCode turns never wait silently, and OpenCode 2.5.1 works
+
+- An OpenCode turn says when a free limit or a busy provider stops it, and
+  models are named and grouped by the sign-in they run on (#2803).
+- Chats, the safety Test and Stop work on OpenCode 2.5.1, with OpenCode 1.x
+  unchanged (#2812).
+
+### Brokers: CoinDCX, crypto spot and perpetual futures
+
+- CoinDCX is a new crypto broker on the CRYPTO exchange. It logs in with the
+  API key and secret saved in Broker Configuration; there is no browser
+  login or daily token.
+- Spot and USDT margined perpetual futures orders: market and limit on spot,
+  market, limit, stop limit and stop market on futures, with modify, cancel,
+  cancel all, close all, smart orders and positions. Futures orders take the
+  leverage you set.
+- Quotes, depth, multiquotes, history and live streaming for spot, futures
+  and options. Perpetuals are named `{base}USDFUT` (for example
+  `BTCUSDFUT`), spot pairs keep CoinDCX's market name (`BTCINR`,
+  `BTCUSDT`), and options use the Indian option format
+  (`BTC17DEC2644250CE`), so the option chain, expiry and Greeks tools work
+  on CoinDCX underlyings.
+- Funds show in rupees: the INR and USDT wallets, spot and futures, added
+  together with USDT valued at the live USDTINR rate.
+- Option orders are refused, because CoinDCX has no API for them. Option
+  candles are mark prices without volume. Spot history comes in 1 minute,
+  15 minute, 1 hour and daily candles from CoinDCX; the other intraday
+  intervals are built from those.
+- **Upgrade from 2.0.4.2.** No migration. A new install lists `coindcx` in
+  `VALID_BROKERS`; an existing `.env` keeps its own list, so add `coindcx`
+  to it to log in to CoinDCX. Nothing changes for an install that does not
+  (#2843).
+
+### Agent: charts drawn exactly as OpenUI draws them
+
+- **OpenUI's own chart.** A chart the assistant draws is OpenUI's own
+  Chart: the thin donut band with its gaps, slices largest first beside a
+  legend that hides a slice on click, the floating tooltip, the gliding
+  crosshair, and value axes from 0 (#2825).
+- **The dashboard library's Card, Stat and Table.** A data card is the
+  library's Card with one title and a subtitle naming the view and its
+  span; a headline is a Stat; side by side and the stored rows are a
+  sortable Table that pages 10 rows at a time; up to eight series colours
+  (#2827).
+- **The library's own chooser rules.** Parts of a whole take up to 8 slices
+  in the order given, the rest as a grey Other; volume is an area, counts per
+  period are bars, prices and levels are lines; a period still running is
+  dashed; more than 8 series split into small charts (#2828).
+- **Indian numbers.** Money from a broker read carries the rupee sign with
+  lakh and crore grouping, and every date reads in IST whatever the
+  browser's time zone (#2825, #2828).
+- **Company figures from the web, charted again.** "Shareholding of
+  RELIANCE" or "compare the market cap of TCS, Infosys and Wipro" draws the
+  chart with a Sources line naming the page. screener.in is read first, then
+  BSE or NSE, the company's investor pages and the other aggregators; news,
+  blogs, LinkedIn and Wikipedia are never the source of a figure. This holds
+  on every model and in the /trading Assistant panel (#2826).
+- **Upgrade from 2.0.4.2:** nothing stored changes; the frontend ships
+  already built.
+
+### Agent: fixes from testing
+
+- **Account cards after an order.** Positions, holdings, funds, the order
+  and trade books and a payoff on your open positions read the account
+  again after any order, from the agent, the trading pages, the API or a
+  broker fill, so a card asked for straight after an order shows it (#2845).
+- **Approvals kept before they show.** An approval card reaches Telegram or
+  WhatsApp only once it is saved and its Inbox item is open, so the first
+  tap always finds it (#2846).
+- **Telegram Stop.** Pressing Stop for the Telegram bot ends every send from
+  the agent at once: a running answer, picture or approval card sends
+  nothing more (#2848).
+- **Engine keys.** A key saved or removed while a turn was reading the keys
+  is no longer undone by that read (#2844).
+- **Straddle PnL Simulator.** Simulate shows the chart again; it had failed
+  since 2.0.4.2 with a TypeError once the history was fetched (#2852).
+- **Upgrade from 2.0.4.2:** nothing stored changes and no migration is
+  needed.
 
 ## [2.0.4.2] - 2026-12-13
 

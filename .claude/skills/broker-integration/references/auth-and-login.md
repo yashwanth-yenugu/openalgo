@@ -128,8 +128,10 @@ own token.
 
 Always guard with `if ":::" in BROKER_API_KEY:` and emit an explicit error
 message naming the expected format (see `broker/shoonya/api/auth_api.py`:
-`"BROKER_API_KEY must be in format userid:::client_id"`). A layout that can be
-checked on save belongs in `_KEY_FORMATS` in `utils/broker_keys.py`.
+`"BROKER_API_KEY must be in format userid:::client_id"`). Give the values of
+a joined key as the field's `parts` in `utils/broker_setup_guide.py`: Broker
+Configuration then asks for each in its own box and joins them, and the save
+is refused unless every part is there (`key_format_error` reads the parts).
 
 XTS-family brokers additionally use `BROKER_API_KEY_MARKET` /
 `BROKER_API_SECRET_MARKET` for the separate market-data session.
@@ -531,9 +533,10 @@ so a new broker appears there without a rebuild; but a `BrokerTOTP.tsx` field
 set or a new refusal sentence in `BrokerSelect.tsx` does not reach the page
 until you run `cd frontend && npm install && npm run build` locally, then
 hard-refresh the browser. `frontend/dist/` is tracked on `main`, so that build
-rewrites tracked files: never stage them (`git add -A -- . ':!frontend/dist'`)
-and restore them with `git checkout -- frontend/dist` before you push. CI
-builds the canonical dist after merge.
+rewrites tracked files: never stage them (`git add -A -- . ':!frontend/dist'`),
+and before you push ask the person to restore them with
+`git checkout -- frontend/dist` (the deny rules leave that command to a
+person). CI builds the canonical dist after merge.
 
 ## Env keys and saved keys
 
@@ -551,8 +554,10 @@ The same five values can instead be saved per broker in Broker Configuration,
 each with its own redirect URL (default `{HOST_SERVER}/<broker>/callback`).
 `.env` comes first for the broker it names; a `.env` with an empty
 `REDIRECT_URL` sets no broker and the trader adds keys in OpenAlgo. If your
-broker validates a key layout (`client_id:::api_key`), add it to
-`_KEY_FORMATS` in `utils/broker_keys.py` so a wrong paste is refused on save.
+broker reads a key as values joined by `:::` (`client_id:::api_key`), list them
+as the field's `parts` in `utils/broker_setup_guide.py`, so the trader fills a
+box for each and a key missing one is refused on save. Add the broker's docs
+page to `DOCS_PAGES` there too.
 
 ## Token lifetime
 
